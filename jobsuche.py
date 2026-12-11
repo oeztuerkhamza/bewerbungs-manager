@@ -8,6 +8,7 @@ Einstiegspositionen heraus und schreibt eine eigenständige HTML-Seite.
 
     py jobsuche.py              # alle Anzeigen
     py jobsuche.py 14           # nur die letzten 14 Tage
+    py jobsuche.py --online     # nur Homeoffice-Stellen der letzten 3 Tage
 
 Datenquelle: https://www.arbeitsagentur.de/jobsuche/suche
 Die Seite liefert ihre Trefferliste als Angular-Transfer-State (Script-Tag
@@ -28,6 +29,8 @@ from datetime import date, datetime, timedelta
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT = os.path.join(BASE_DIR, 'junior_stellen.html')
+OUTPUT_ONLINE = os.path.join(BASE_DIR, 'online_stellen.html')
+ONLINE_TAGE = 3      # Zeitraum für --online, wenn keine Tagezahl angegeben ist
 # Dieselbe Liste maschinenlesbar - davon lebt bewerbung_pipeline.py.
 OUTPUT_JSON = os.path.join(BASE_DIR, 'stellen.json')
 BEWERBUNGEN_CSV = os.path.join(BASE_DIR, 'Bewerbungen.csv')
@@ -144,11 +147,13 @@ AUSSCHLUSS_SIGNALE = (
 
 
 # ─── DATENABRUF ──────────────────────────────────────────────────────────────
-def hole_seite(was, page, veroeffentlicht_seit=None):
+def hole_seite(was, page, veroeffentlicht_seit=None, online=False):
     """Eine Trefferseite abrufen. Gibt das 'suchergebnis'-Objekt zurück."""
     params = {'angebotsart': 1, 'was': was, 'page': page}
     if veroeffentlicht_seit:
         params['veroeffentlichtseit'] = veroeffentlicht_seit
+    if online:
+        params['arbeitszeit'] = 'ho'        # nur mit Homeoffice
     url = SUCHE_URL + '?' + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
     with urllib.request.urlopen(req, timeout=30) as resp:
@@ -161,7 +166,7 @@ def hole_seite(was, page, veroeffentlicht_seit=None):
     return daten.get('suchergebnis') or {}
 
 
-def sammle(veroeffentlicht_seit=None):
+def sammle(veroeffentlicht_seit=None, online=False):
     """Alle Suchbegriffe abklappern und nach Referenznummer entduplizieren."""
     gefunden = {}
     for was, max_seiten, bereich in BEGRIFFE:
@@ -169,7 +174,7 @@ def sammle(veroeffentlicht_seit=None):
         for page in range(1, max_seiten + 1):
             try:
                 ergebnis = hole_seite(was, page,
-                                      api_tage(veroeffentlicht_seit))
+                                      api_tage(veroeffentlicht_seit), online)
             except (urllib.error.URLError, urllib.error.HTTPError,
                     TimeoutError, ValueError) as fehler:
                 print('    ! %s Seite %d: %s' % (was, page, fehler))
@@ -468,7 +473,7 @@ def js_zahl(wert):
     return 'null' if wert is None else str(wert)
 
 
-def baue_html(zeilen, veroeffentlicht_seit):
+def baue_html(zeilen, veroeffentlicht_seit, online=False):
     stand = datetime.now().strftime('%d.%m.%Y %H:%M')
     zeitraum = ('Anzeigen der letzten %d Tage' % veroeffentlicht_seit
                 if veroeffentlicht_seit else 'alle aktuellen Anzeigen')
@@ -481,14 +486,17 @@ def baue_html(zeilen, veroeffentlicht_seit):
 
     teile = [HTML_KOPF]
     teile.append('<header>')
-    teile.append('<h1>Passende Stellen in Deutschland</h1>')
+    teile.append('<h1>%s</h1>' % ('Online-IT-Stellen (Homeoffice), ohne Senior'
+                                  if online else
+                                  'Passende Stellen in Deutschland'))
     teile.append(
         '<div class="meta">%d Anzeigen (%s) &middot; davon %d mit Junior-/'
         'Einsteiger-Signal im Titel &middot; %d bei Firmen, bei denen du dich '
         'schon beworben hast<br>Stand %s &middot; %s &middot; Quelle: '
         'Jobsuche der Bundesagentur f&uuml;r Arbeit &middot; '
-        'neu laden mit <code>py jobsuche.py --bewerten</code></div>'
-        % (len(zeilen), je_bereich, einstieg_n, beworben_n, stand, zeitraum))
+        'neu laden mit <code>py jobsuche.py %s--bewerten</code></div>'
+        % (len(zeilen), je_bereich, einstieg_n, beworben_n, stand, zeitraum,
+           '--online ' if online else ''))
     teile.append('</header>')
 
     teile.append('<div class="filter">')
@@ -668,7 +676,8 @@ zeichne();
 
 
 # ─── MAIN ────────────────────────────────────────────────────────────────────
-def aktualisiere(seit=None, bewerten=False, max_neu=None, log=print):
+def aktualisiere(seit=None, bewerten=False, max_neu=None, log=print,
+                 online=False):
     """Suchen, bewerten, Dateien schreiben. Gibt die Trefferliste zurueck.
 
     'log' nimmt jede Fortschrittszeile entgegen - im Terminal print, in der
@@ -683,7 +692,7 @@ def aktualisiere(seit=None, bewerten=False, max_neu=None, log=print):
 
     log('Suche Stellenanzeigen (%s) ...'
         % ('letzte %d Tage' % seit if seit else 'alle'))
-    roh = sammle(seit)
+    roh = sammle(seit, online)
     if not roh:
         log('Keine Daten erhalten. Laeuft die Internetverbindung, und '
             'antwortet arbeitsagentur.de?')
@@ -703,8 +712,11 @@ def aktualisiere(seit=None, bewerten=False, max_neu=None, log=print):
         bewerte(zeilen, hoechstens=(STANDARD_GRENZE if max_neu is None
                                     else max_neu), log=log)
 
-    io.open(OUTPUT, 'w', encoding='utf-8', newline='\n').write(
-        baue_html(zeilen, seit))
+    io.open(OUTPUT_ONLINE if online else OUTPUT, 'w', encoding='utf-8',
+            newline='\n').write(baue_html(zeilen, seit, online))
+    # stellen.json gehört zur normalen Suche, die Online-Liste lässt sie stehen.
+    if online:
+        return zeilen
     with io.open(OUTPUT_JSON, 'w', encoding='utf-8') as f:
         json.dump(zeilen, f, ensure_ascii=False, indent=1)
     log('Liste geschrieben: %s' % OUTPUT_JSON)
@@ -714,26 +726,28 @@ def aktualisiere(seit=None, bewerten=False, max_neu=None, log=print):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     bewerten = '--bewerten' in sys.argv
+    online = '--online' in sys.argv
     grenze = STANDARD_GRENZE
     for a in sys.argv[1:]:
         if a.startswith('--max='):
             grenze = int(a.split('=', 1)[1] or 0)      # --max=0 = ohne Grenze
 
-    seit = None
+    seit = ONLINE_TAGE if online else None
     if args:
         try:
             seit = int(args[0])
         except ValueError:
-            print('Nutzung: py jobsuche.py [Tage] [--bewerten] [--max=N]')
+            print('Nutzung: py jobsuche.py [Tage] [--online] [--bewerten] '
+                  '[--max=N]')
             return 2
 
-    zeilen = aktualisiere(seit, bewerten, grenze)
+    zeilen = aktualisiere(seit, bewerten, grenze, online=online)
     if not zeilen:
         return 1
     if not bewerten:
         print('Tipp: py jobsuche.py --bewerten vergleicht jede Anzeige mit '
               'deinem Profil und sortiert danach.')
-    print('Seite geschrieben:\n  %s' % OUTPUT)
+    print('Seite geschrieben:\n  %s' % (OUTPUT_ONLINE if online else OUTPUT))
     return 0
 
 
