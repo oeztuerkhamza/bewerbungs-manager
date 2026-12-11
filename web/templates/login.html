@@ -1,0 +1,15 @@
+{% extends "basis.html" %}
+{% block inhalt %}
+<h1>Bewerbungs-Manager</h1>
+{% if ohne_passwort %}
+<div class="hinweis">Noch kein Passwort festgelegt. Auf dem Server <code>python web/app.py passwort</code> ausführen.</div>
+{% else %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="zeile">
+    <input type="password" name="passwort" placeholder="Passwort" autocomplete="current-password" required autofocus>
+    <button>Anmelden</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "basis.html" %}
+{% block kopf %}{% if a.laeuft %}<meta http-equiv="refresh" content="3">{% elif a.ziel and not a.fehler %}<meta http-equiv="refresh" content="1;url={{ a.ziel }}">{% endif %}{% endblock %}
+{% block inhalt %}
+<h1>{{ a.titel or 'Keine Aufgabe' }}</h1>
+{% if a.laeuft %}<p class="leise">Läuft … die Seite lädt sich selbst neu.</p>{% endif %}
+{% if a.fehler %}<div class="hinweis">Fehler: {{ a.fehler }}</div>{% endif %}
+{% if a.ziel and not a.laeuft %}<p><a class="knopf" href="{{ a.ziel }}">Zum Ergebnis</a></p>{% endif %}
+<div class="karte"><pre>{{ a.log[-15:]|join('\n') }}</pre></div>
+{% endblock %}

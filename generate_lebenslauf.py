@@ -79,7 +79,7 @@ RAIL_LINK = HexColor('#9FC3EC')
 RAIL_RULE = HexColor('#3E5F86')
 
 # ─── FONTS ───────────────────────────────────────────────────────────────────
-WIN_FONTS = r"C:\Windows\Fonts"
+WIN_FONTS = os.environ.get("FONT_DIR") or r"C:\Windows\Fonts"
 _FONT_MAP = {
     'CV-R':  os.path.join(WIN_FONTS, 'segoeui.ttf'),
     'CV-B':  os.path.join(WIN_FONTS, 'segoeuib.ttf'),

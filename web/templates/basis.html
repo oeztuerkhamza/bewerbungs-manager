@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bewerbungs-Manager</title>
+<style>
+:root{--bg:#f5f6f8;--karte:#fff;--text:#1c1f26;--leise:#666c78;--linie:#dfe3ea;--navy:#1B3764;--knopf:#1B3764;--knopftext:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#15181d;--karte:#1d2128;--text:#e8eaee;--leise:#9aa2b1;--linie:#2c323c;--navy:#8ab0e8;--knopf:#8ab0e8;--knopftext:#10131a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:10px 16px;background:var(--karte);border-bottom:1px solid var(--linie)}
+nav a{color:var(--navy);text-decoration:none;font-weight:600}
+nav form{margin-left:auto}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:20px;color:var(--navy);margin:6px 0 14px}
+a{color:var(--navy)}
+input,select,textarea,button,.knopf{font:inherit;padding:7px 10px;border:1px solid var(--linie);border-radius:6px;background:var(--karte);color:var(--text)}
+button,.knopf{background:var(--knopf);color:var(--knopftext);border-color:var(--knopf);cursor:pointer;text-decoration:none;display:inline-block}
+button.leicht{background:var(--karte);color:var(--text);border-color:var(--linie)}
+label{display:block;margin:10px 0 3px;color:var(--leise);font-size:13px}
+.breit{width:100%}
+.zeile{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.hinweis{background:var(--karte);border:1px solid var(--navy);border-radius:6px;padding:10px 14px;margin-bottom:12px}
+.karte{background:var(--karte);border:1px solid var(--linie);border-radius:6px;padding:12px 14px;margin-bottom:12px}
+.leise{color:var(--leise)}
+.tabelle{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--karte)}
+th,td{padding:7px 9px;border-bottom:1px solid var(--linie);text-align:left;vertical-align:top}
+td form{display:inline}
+pre{white-space:pre-wrap;font:inherit}
+</style>
+{% block kopf %}{% endblock %}
+<body>
+{% if session.get('ok') %}
+<nav>
+  <a href="{{ url_for('stellen') }}">Stellen</a>
+  <a href="{{ url_for('neu') }}">Neue Bewerbung</a>
+  <a href="{{ url_for('bewerbungen') }}">Entwürfe</a>
+  <a href="{{ url_for('uebersicht') }}">Übersicht</a>
+  <form method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button class="leicht">Abmelden</button>
+  </form>
+</nav>
+{% endif %}
+<main>
+{% for m in get_flashed_messages() %}<div class="hinweis">{{ m }}</div>{% endfor %}
+{% block inhalt %}{% endblock %}
+</main>

@@ -1,0 +1,12 @@
+{% extends "basis.html" %}
+{% block inhalt %}
+<h1>Entwürfe</h1>
+{% for kennung, m in eintraege %}
+<div class="karte">
+  <a href="{{ url_for('bewerbung', kennung=kennung) }}">{{ m.cfg.stelle or 'Ohne Titel' }}</a> – {{ m.cfg.firma }}
+  <div class="leise">{{ m.cfg.datum }} · {% if m.gesendet %}gesendet am {{ m.gesendet }}{% else %}nicht gesendet{% endif %}</div>
+</div>
+{% else %}
+<div class="karte">Noch keine Entwürfe.</div>
+{% endfor %}
+{% endblock %}

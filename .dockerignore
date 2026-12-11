@@ -1,0 +1,6 @@
+# Alles draußen lassen, nur Code ins Image - persönliche Dateien nie.
+*
+!*.py
+!eigene_kenntnisse.json
+!web
+**/__pycache__

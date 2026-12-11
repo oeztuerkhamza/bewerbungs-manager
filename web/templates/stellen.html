@@ -1,0 +1,19 @@
+{% extends "basis.html" %}
+{% block kopf %}<style>main{max-width:none}iframe{width:100%;height:calc(100vh - 150px);border:1px solid var(--linie);border-radius:6px}</style>{% endblock %}
+{% block inhalt %}
+<div class="zeile">
+  <a href="{{ url_for('stellen', art='online') }}">{% if art == 'online' %}<b>Online (Homeoffice)</b>{% else %}Online (Homeoffice){% endif %}</a>
+  <a href="{{ url_for('stellen', art='alle') }}">{% if art == 'alle' %}<b>Alle Stellen</b>{% else %}Alle Stellen{% endif %}</a>
+  <form method="post" action="{{ url_for('suchen') }}" class="zeile" style="margin:0 0 0 auto">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="art" value="{{ art }}">
+    <label style="margin:0">Tage <input type="number" name="tage" value="3" min="1" max="28" style="width:70px"></label>
+    <button>Neu suchen</button>
+  </form>
+</div>
+{% if vorhanden %}
+<iframe src="{{ url_for('liste', art=art) }}" title="Stellenliste"></iframe>
+{% else %}
+<div class="karte">Noch keine Liste. „Neu suchen“ klicken, der erste Lauf dauert einige Minuten.</div>
+{% endif %}
+{% endblock %}

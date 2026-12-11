@@ -1,0 +1,19 @@
+{% extends "basis.html" %}
+{% block inhalt %}
+<h1>Bewerbung senden?</h1>
+<div class="karte">
+  <b>An:</b> {{ empfaenger }}<br>
+  <b>Von:</b> {{ absender or '(kein Mail-Zugang hinterlegt)' }}<br>
+  <b>Betreff:</b> {{ betreff }}<br>
+  <b>Anhang:</b> <a href="{{ url_for('pdf', kennung=kennung) }}" target="_blank">{{ anhang }}</a>
+  <pre>{{ text }}</pre>
+</div>
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  {% if mappe.gesendet %}
+  <p><label><input type="checkbox" name="nochmal" value="1" required> Schon am {{ mappe.gesendet }} gesendet – trotzdem noch einmal senden</label></p>
+  {% endif %}
+  <button>Jetzt senden</button>
+  <a href="{{ url_for('bewerbung', kennung=kennung) }}">Abbrechen</a>
+</form>
+{% endblock %}

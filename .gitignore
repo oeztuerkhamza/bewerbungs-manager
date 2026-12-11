@@ -56,3 +56,10 @@ online_stellen.html
 
 # Maschinenlesbare Trefferliste (py jobsuche.py)
 stellen.json
+
+# Web-App (web/app.py)
+.web_passwort
+.web_secret
+web_bewerbungen/
+web_online_stellen.html
+web_alle_stellen.html

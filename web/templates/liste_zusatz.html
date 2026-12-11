@@ -1,0 +1,23 @@
+<script>
+(function(){
+  const neu = {{ url_for('neu')|tojson }};
+  const tb = document.getElementById('tb');
+  function ergaenze(){
+    tb.querySelectorAll('tr').forEach((tr) => {
+      const a = tr.querySelector('td:nth-child(2) a');
+      if (!a || tr.querySelector('.vorbereiten')) return;
+      const link = document.createElement('a');
+      link.className = 'vorbereiten tag einstieg';
+      link.target = '_top';
+      link.href = neu + '?url=' + encodeURIComponent(a.href);
+      link.textContent = 'Bewerben';
+      a.parentNode.insertBefore(link, a.nextSibling);
+    });
+  }
+  new MutationObserver(ergaenze).observe(tb, {childList: true});
+  ergaenze();
+  // Der Hinweis auf den Terminal-Befehl passt im Browser nicht.
+  const code = document.querySelector('.meta code');
+  if (code) code.textContent = 'Knopf „Neu suchen“';
+})();
+</script>

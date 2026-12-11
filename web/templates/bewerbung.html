@@ -1,0 +1,28 @@
+{% extends "basis.html" %}
+{% block inhalt %}
+<h1>{{ cfg.stelle }} – {{ cfg.firma }}</h1>
+{% if mappe.gesendet %}<div class="hinweis">Gesendet am {{ mappe.gesendet }}.</div>{% endif %}
+{% if cfg.warnungen %}
+<div class="hinweis"><b>Bitte prüfen:</b><ul>{% for w in cfg.warnungen %}<li>{{ w }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if cfg.fehlende_begriffe %}
+<div class="karte"><b>In der Anzeige verlangt, nicht im Profil:</b> {{ cfg.fehlende_begriffe|join(', ') }}</div>
+{% endif %}
+<div class="zeile">
+  <a class="knopf" href="{{ url_for('pdf', kennung=kennung) }}" target="_blank">PDF ansehen</a>
+  <a class="knopf" href="{{ url_for('senden', kennung=kennung) }}">Per E-Mail senden …</a>
+  {% if mappe.url %}<a href="{{ mappe.url }}" target="_blank" rel="noopener noreferrer">Anzeige öffnen</a>{% endif %}
+</div>
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  {% for feld, titel, zeilen in felder %}
+  <label for="{{ feld }}">{{ titel }}</label>
+  {% if zeilen == 1 %}
+  <input class="breit" id="{{ feld }}" name="{{ feld }}" value="{{ werte[feld] }}">
+  {% else %}
+  <textarea class="breit" id="{{ feld }}" name="{{ feld }}" rows="{{ zeilen }}">{{ werte[feld] }}</textarea>
+  {% endif %}
+  {% endfor %}
+  <p><button>Speichern und PDF neu erstellen</button></p>
+</form>
+{% endblock %}

@@ -46,7 +46,7 @@ LGRAY     = HexColor('#777777')
 RULE_C    = HexColor('#D0D4DD')
 
 # ─── FONTS ───────────────────────────────────────────────────────────────────
-WIN_FONTS = r"C:\Windows\Fonts"
+WIN_FONTS = os.environ.get("FONT_DIR") or r"C:\Windows\Fonts"
 _FONT_MAP = {
     'CV-R':  os.path.join(WIN_FONTS, 'calibri.ttf'),
     'CV-B':  os.path.join(WIN_FONTS, 'calibrib.ttf'),

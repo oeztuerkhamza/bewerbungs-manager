@@ -1,0 +1,55 @@
+{% extends "basis.html" %}
+{% block inhalt %}
+<h1>Übersicht</h1>
+<div class="zeile">
+  {% for s in werte %}<a href="{{ url_for('uebersicht', status=s) }}">{{ s }}: <b>{{ zaehler[s] }}</b></a>{% endfor %}
+</div>
+<div class="zeile">
+  <form method="get" class="zeile" style="margin:0">
+    <input name="q" value="{{ q }}" placeholder="Firma oder Stelle">
+    <select name="status"><option value="">Alle</option>{% for s in werte %}<option {% if s == status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    <button>Filtern</button>
+  </form>
+  <form method="post" action="{{ url_for('mails_pruefen') }}" style="margin-left:auto">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button>Antworten aus E-Mails holen</button>
+  </form>
+</div>
+<form method="post" action="{{ url_for('uebersicht_aendern') }}" class="zeile karte">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="aktion" value="neu">
+  <input name="firma" placeholder="Firma" required>
+  <input name="stelle" placeholder="Stelle">
+  <select name="status">{% for s in werte %}<option {% if s == 'Beworben' %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <button>Eintragen</button>
+</form>
+<p class="leise">{{ zeilen|length }} von {{ gesamt }} Einträgen, neueste zuerst.</p>
+<div class="tabelle"><table>
+<tr><th>Firma</th><th>Stelle</th><th>Status</th><th>Datum</th><th></th></tr>
+{% for nr, r in zeilen %}
+<tr>
+  <td>{{ r[0] }}</td><td>{{ r[1] }}</td>
+  <td>
+    <form method="post" action="{{ url_for('uebersicht_aendern') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="nr" value="{{ nr }}"><input type="hidden" name="firma" value="{{ r[0] }}">
+      <input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="filter" value="{{ status }}">
+      <select name="status" onchange="this.form.submit()">
+        {% if r[2] not in werte %}<option selected>{{ r[2] }}</option>{% endif %}
+        {% for s in werte %}<option {% if s == r[2] %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </form>
+  </td>
+  <td>{{ r[3] }}</td>
+  <td>
+    <form method="post" action="{{ url_for('uebersicht_aendern') }}" onsubmit="return confirm('Eintrag löschen?')">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="aktion" value="loeschen">
+      <input type="hidden" name="nr" value="{{ nr }}"><input type="hidden" name="firma" value="{{ r[0] }}">
+      <button class="leicht" title="Löschen">✕</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</table></div>
+{% endblock %}

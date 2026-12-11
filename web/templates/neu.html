@@ -1,0 +1,14 @@
+{% extends "basis.html" %}
+{% block inhalt %}
+<h1>Neue Bewerbung</h1>
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Adresse der Stellenanzeige</label>
+  <input type="url" name="url" class="breit" value="{{ url }}" placeholder="https://…">
+  <label>… oder Anzeigentext einfügen (hat Vorrang)</label>
+  <textarea name="text" class="breit" rows="10"></textarea>
+  <label>Zusätzliche Hinweise für die KI (optional)</label>
+  <textarea name="hinweise" class="breit" rows="2"></textarea>
+  <p><button>Bewerbung vorbereiten</button></p>
+</form>
+{% endblock %}
