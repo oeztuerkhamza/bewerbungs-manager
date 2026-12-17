@@ -661,7 +661,7 @@ SKILLS_IT_SUPPORT = [
      'Backup- und Wiederherstellungskonzepte'),
     ('Mail &amp; Anwender',
      'Mailcow (Postfix/Dovecot), IMAP/SMTP, Postfach- und Kontenverwaltung, '
-     'Anwendereinweisung, Störungsanalyse'),
+     'Anwendereinweisung, Störungsanalyse, Ticketsystem'),
     ('Automatisierung',
      'Python, Bash, Git, GitHub Actions, Azure DevOps, CI/CD, '
      'Web-Scraping'),
