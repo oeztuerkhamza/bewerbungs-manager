@@ -76,6 +76,12 @@ IT_TITEL = re.compile(r'(\bit\b|it-|software|entwickl|developer|engineer'
                       r'|informatik|system)', re.I)
 MIN_PASSUNG = 40
 
+GEHALT = '45.000-50.000 EUR brutto/Jahr'
+HINWEIS_GEHALT = ('Gehaltsvorstellung des Bewerbers: %s. Nur wenn die '
+                  'Anzeige nach einer Gehaltsvorstellung fragt, setze das '
+                  'Feld "gehalt" darauf (in der Sprache des Briefs); sonst '
+                  'bleibt "gehalt" leer.' % GEHALT)
+
 HINWEIS_EN = ('Die Anzeige ist auf Englisch. Schreibe alle Texte (betreff, '
               'anrede, absaetze, highlights, email_betreff, email_text) auf '
               'Englisch und setze "sprache" auf "en".')
@@ -272,6 +278,8 @@ def _hinweise(z, text):
         teile.append(HINWEIS_REMOTE_DE)
     elif z['art'] == 'Remote Ausland':
         teile.append(HINWEIS_REMOTE_AUSLAND)
+    if z['art'] != 'Remote Ausland':        # Contractor-Satz ist kein Gehalt
+        teile.append(HINWEIS_GEHALT)
     return '\n'.join(teile)
 
 
