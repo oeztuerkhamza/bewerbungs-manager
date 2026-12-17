@@ -82,6 +82,12 @@ HINWEIS_GEHALT = ('Gehaltsvorstellung des Bewerbers: %s. Nur wenn die '
                   'Feld "gehalt" darauf (in der Sprache des Briefs); sonst '
                   'bleibt "gehalt" leer.' % GEHALT)
 
+STUNDENSATZ = '60 EUR/Stunde (480 EUR/Tag)'
+HINWEIS_SATZ = ('Stundensatz des Bewerbers als Contractor: %s. Nur wenn die '
+                'Anzeige nach Rate oder Gehaltsvorstellung fragt, setze das '
+                'Feld "gehalt" darauf (in der Sprache des Briefs); sonst '
+                'bleibt "gehalt" leer.' % STUNDENSATZ)
+
 HINWEIS_EN = ('Die Anzeige ist auf Englisch. Schreibe alle Texte (betreff, '
               'anrede, absaetze, highlights, email_betreff, email_text) auf '
               'Englisch und setze "sprache" auf "en".')
@@ -278,7 +284,9 @@ def _hinweise(z, text):
         teile.append(HINWEIS_REMOTE_DE)
     elif z['art'] == 'Remote Ausland':
         teile.append(HINWEIS_REMOTE_AUSLAND)
-    if z['art'] != 'Remote Ausland':        # Contractor-Satz ist kein Gehalt
+    if z['art'] == 'Remote Ausland':
+        teile.append(HINWEIS_SATZ)
+    else:
         teile.append(HINWEIS_GEHALT)
     return '\n'.join(teile)
 
