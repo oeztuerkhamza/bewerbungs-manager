@@ -35,7 +35,7 @@ import re
 import smtplib
 import sys
 import time
-from datetime import date
+from datetime import date, datetime, timedelta
 from email.message import EmailMessage
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -202,12 +202,36 @@ def tracker_eintragen(firma, stelle, status='Beworben'):
         pass
 
 
+# Dieselbe Firma erst wieder, wenn die letzte Bewerbung ~6 Monate her ist.
+SPERRE_TAGE = 182
+RECHTSFORM = re.compile(r'\b(gmbh|mbh|ag|kg|se|ug|co|ev|e v|inc|ltd|llc'
+                        r'|haftungsbeschränkt)\b')
+
+
+def _firma(name):
+    """'ifm electronic GmbH' und 'ifm electronic' sind dieselbe Firma."""
+    return ' '.join(RECHTSFORM.sub(' ', _norm(name)).split())
+
+
 def schon_beworben():
-    """URLs und (Firma, Stelle)-Paare, die nicht noch einmal dran sind."""
+    """Gesendete URLs und Firmen mit Bewerbung in den letzten SPERRE_TAGE
+    Tagen. Aeltere Bewerbungen sperren die Firma nicht mehr, Initiativ-
+    bewerbungen nie: eine echte Anzeige ist etwas anderes."""
     urls = set(_laden(GESENDET_DATEI, []))
-    paare = {(_norm(z[0]), _norm(z[1])) for z in tracker_lesen()[1:]
-             if len(z) >= 2}
-    return urls, paare
+    grenze = date.today() - timedelta(days=SPERRE_TAGE)
+    firmen = set()
+    for z in tracker_lesen()[1:]:
+        if not z or not z[0]:
+            continue
+        if len(z) > 1 and 'initiativ' in z[1].lower():
+            continue
+        try:
+            datum = datetime.strptime((z + [''] * 4)[3][:10], '%d.%m.%Y').date()
+        except ValueError:
+            datum = date.today()        # ohne lesbares Datum: gesperrt
+        if datum >= grenze:
+            firmen.add(_firma(z[0]))
+    return urls, firmen
 
 
 # ─── KANDIDATEN ──────────────────────────────────────────────────────────────
@@ -281,24 +305,29 @@ def externe_kandidaten(ordner, log=print):
 
 
 def auswahl(kandidaten):
-    """Ohne Dubletten und bereits Beworbenes, beste Passung zuerst."""
-    urls, paare = schon_beworben()
-    gesehen = set()
+    """Ohne Bereits-Beworbenes, beste Passung zuerst, je Firma nur die
+    passendste Stelle."""
+    urls, firmen = schon_beworben()
     rest = []
     for z in kandidaten:
         if UNPASSEND.search(z['titel']) or not IT_TITEL.search(z['titel']):
             continue
         if z.get('passung') is not None and z['passung'] < MIN_PASSUNG:
             continue
-        schluessel = (_norm(z['firma']), _norm(z['titel']))
-        if z['url'] in urls or schluessel in paare or schluessel in gesehen:
+        if z['url'] in urls or _firma(z['firma']) in firmen:
             continue
-        gesehen.add(schluessel)
         rest.append(z)
     rest.sort(key=lambda z: (-(z['passung'] if z.get('passung') is not None
                                else 35),        # unbewertet: Mittelfeld
                              -(z.get('gefordert') or 0)))
-    return rest
+    gesehen = set()
+    einmal = []
+    for z in rest:
+        firma = _firma(z['firma'])
+        if firma not in gesehen:
+            gesehen.add(firma)
+            einmal.append(z)
+    return einmal
 
 
 # ─── VORBEREITEN ─────────────────────────────────────────────────────────────
