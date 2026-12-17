@@ -79,6 +79,13 @@ SENIOR_TEXT = re.compile(
     r'|(?<!\d-)(?<!\d–)(?<!- )(?<!– )(?<!bis )(?<![,.])\b([5-9]|1\d)\s*\+?\s*'
     r'(?:(-|–|bis)\s*\d+\s*)?(jahren?|years)\W+(\w+\W+){0,3}?'
     r'(berufserfahrung|erfahrung|experience))', re.I)
+# Deutsch auf C2- oder Muttersprachniveau. "C1/C2" oder "C1-C2" laesst C1 zu,
+# ein C2 hinter "Englisch" meint nicht Deutsch.
+DEUTSCH_C2 = re.compile(
+    r'(deutsch|german)(?:(?!englisch|english)[^.;\n]){0,80}?'
+    r'(?<!c1/)(?<!c1-)(?<!c1–)(?<!c1 - )(?<!c1 – )(?<!c1 bis )\bc2\b'
+    r'|\bc2\b[- ]?(niveau)?\W{0,3}(deutsch|german)'
+    r'|muttersprachlich\w* deutsch|deutsch\w* (auf |als )?muttersprach', re.I)
 IT_TITEL = re.compile(r'(\bit\b|it-|software|entwickl|developer|engineer'
                       r'|admin|support|devops|web|fullstack|frontend|backend'
                       r'|informatik|system)', re.I)
@@ -343,9 +350,11 @@ def vorbereiten(anzahl=ANZAHL):
         if len(tag) >= anzahl:
             break
         text = cache.get(z['url']) or ''
-        if fordert_senior(text):
-            print('  Senior-Stelle, uebersprungen: %s | %s'
-                  % (z['firma'], z['titel']))
+        grund = ('Senior' if fordert_senior(text)
+                 else 'Deutsch C2' if DEUTSCH_C2.search(text) else None)
+        if grund:
+            print('  %s verlangt, uebersprungen: %s | %s'
+                  % (grund, z['firma'], z['titel']))
             continue
         nr = len(tag) + 1
         ergebnis = {}
