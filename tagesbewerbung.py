@@ -346,7 +346,9 @@ def _hinweise(z, text):
         teile.append(HINWEIS_REMOTE_DE)
     elif z['art'] == 'Remote Ausland':
         teile.append(HINWEIS_REMOTE_AUSLAND)
-    if z['art'] == 'Remote Ausland':
+    # freelancermap sind Freelance-Projekte, auch in Deutschland: Stundensatz.
+    if z['art'] == 'Remote Ausland' or \
+            (z.get('quelle') or '').lower() == 'freelancermap':
         teile.append(HINWEIS_SATZ)
     else:
         teile.append(HINWEIS_GEHALT)
