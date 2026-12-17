@@ -1,4 +1,177 @@
 {
-  "abgelehnt": {},
-  "bestaetigt": {}
+  "abgelehnt": {
+    "Backend for Frontend (BFF)": {
+      "seit": "2026-10-06"
+    },
+    "C": {
+      "seit": "2026-10-12"
+    },
+    "C++": {
+      "seit": "2026-10-06"
+    },
+    "CRM": {
+      "seit": "2026-10-06"
+    },
+    "Confluence": {
+      "seit": "2026-10-19"
+    },
+    "DMS": {
+      "seit": "2026-10-06"
+    },
+    "Exchange Server": {
+      "seit": "2026-10-12"
+    },
+    "F#": {
+      "seit": "2026-11-17"
+    },
+    "Geodaten": {
+      "seit": "2026-10-12"
+    },
+    "Hyper-V": {
+      "seit": "2026-10-08"
+    },
+    "Java": {
+      "seit": "2026-10-06"
+    },
+    "Lokale KI-Lösungen": {
+      "seit": "2026-10-12"
+    },
+    "Lokale KI-Modelle": {
+      "seit": "2026-10-12"
+    },
+    "Marketing Attribution": {
+      "seit": "2026-10-08"
+    },
+    "Marketing Automation": {
+      "seit": "2026-10-06"
+    },
+    "MicroStrategy": {
+      "seit": "2026-10-14"
+    },
+    "Microfrontends": {
+      "seit": "2026-10-06"
+    },
+    "Microsoft 365": {
+      "seit": "2026-10-14"
+    },
+    "Mobile Device Management": {
+      "seit": "2026-10-06"
+    },
+    "Netzwerkkommunikation": {
+      "seit": "2026-10-06"
+    },
+    "Odoo": {
+      "seit": "2026-10-06"
+    },
+    "Oracle": {
+      "seit": "2026-10-12"
+    },
+    "PHP": {
+      "seit": "2026-10-12"
+    },
+    "Power Platform": {
+      "seit": "2026-10-26"
+    },
+    "Protobuf": {
+      "seit": "2026-10-06"
+    },
+    "R": {
+      "seit": "2026-10-14"
+    },
+    "Retrieval-Systeme": {
+      "seit": "2026-10-26"
+    },
+    "SAP": {
+      "seit": "2026-10-14"
+    },
+    "Salesforce": {
+      "seit": "2026-10-14"
+    },
+    "Sophos Firewall": {
+      "seit": "2026-10-11"
+    },
+    "Spring Boot": {
+      "seit": "2026-10-06"
+    },
+    "Steeltoe": {
+      "seit": "2026-10-06"
+    },
+    "TCL": {
+      "seit": "2026-10-12"
+    },
+    "TeamCity": {
+      "seit": "2026-10-19"
+    },
+    "Telefonanlagen": {
+      "seit": "2026-11-04"
+    },
+    "Unity Dependency Injection": {
+      "seit": "2026-10-06"
+    },
+    "VB.NET": {
+      "seit": "2026-11-17"
+    },
+    "VMware": {
+      "seit": "2026-11-04"
+    },
+    "VMware ESXi": {
+      "seit": "2026-10-11"
+    },
+    "Visual Basic": {
+      "seit": "2026-10-06"
+    },
+    "WPF": {
+      "seit": "2026-10-12"
+    },
+    "WebSockets": {
+      "seit": "2026-10-06"
+    },
+    "Windows-Dienste": {
+      "seit": "2026-10-12"
+    },
+    "Wix": {
+      "seit": "2026-10-06"
+    },
+    "Wix Velo": {
+      "seit": "2026-10-06"
+    },
+    "gRPC": {
+      "seit": "2026-10-06"
+    },
+    "n8n": {
+      "seit": "2026-10-26"
+    },
+    "protobuf": {
+      "seit": "2026-10-06"
+    }
+  },
+  "bestaetigt": {
+    "Asynchrone Programmierung": {
+      "beleg": "Dicom GmbH",
+      "kategorie": {
+        "fullstack": "Backend"
+      },
+      "label": "Asynchrone Programmierung",
+      "label_en": "Asynchrone Programmierung",
+      "seit": "2026-10-06"
+    },
+    "ReSharper": {
+      "beleg": "Dicom GmbH",
+      "kategorie": {
+        "fullstack": "Backend"
+      },
+      "label": "ReSharper",
+      "label_en": "ReSharper",
+      "seit": "2026-10-06"
+    },
+    "Visual Studio": {
+      "beleg": "Bike Haus Freiburg",
+      "kategorie": {
+        "fullstack": "Backend"
+      },
+      "label": "Visual Studio",
+      "label_en": "Visual Studio",
+      "seit": "2026-10-06"
+    }
+  }
 }
