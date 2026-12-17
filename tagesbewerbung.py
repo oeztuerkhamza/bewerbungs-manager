@@ -71,6 +71,14 @@ REMOTE_TEXT = re.compile(
 # Was die BA unter IT-Begriffen sonst noch liefert und nicht passt.
 UNPASSEND = re.compile(r'(minijob|aushilfe|elektri|mechatron|vertrieb|sales'
                        r'|verkäuf|kundenberater)', re.I)
+# Senior im Titel filtert schon jobsuche.ist_ausgeschlossen; das hier faengt
+# Anzeigen, die erst im Text Senior-Erfahrung verlangen (ab 5 Jahre).
+SENIOR_TEXT = re.compile(
+    r'(senior[- ]?(niveau|level)|als senior\b'
+    r'|langj(ä|ae)hrige\w* (berufs)?erfahrung'
+    r'|(?<!\d-)(?<!\d–)(?<!- )(?<!– )(?<!bis )(?<![,.])\b([5-9]|1\d)\s*\+?\s*'
+    r'(?:(-|–|bis)\s*\d+\s*)?(jahren?|years)\W+(\w+\W+){0,3}?'
+    r'(berufserfahrung|erfahrung|experience))', re.I)
 IT_TITEL = re.compile(r'(\bit\b|it-|software|entwickl|developer|engineer'
                       r'|admin|support|devops|web|fullstack|frontend|backend'
                       r'|informatik|system)', re.I)
@@ -117,6 +125,18 @@ def _speichern(pfad, daten):
 
 def tag_ordner(datum=None):
     return os.path.join(MAPPEN_DIR, datum or date.today().isoformat())
+
+
+def fordert_senior(text):
+    """Verlangt der Anzeigentext Senior-Erfahrung? 'unsere langjaehrige
+    Erfahrung' oder 'seit 15 Jahren' meint die Firma, nicht den Bewerber;
+    'Junior bis Senior Level' steht allen offen."""
+    for m in SENIOR_TEXT.finditer(text or ''):
+        davor = text[max(0, m.start() - 20):m.start()].lower()
+        if not any(w in davor for w in ('unser', 'seit', 'wir ', 'junior',
+                                        'mitarbeit', 'team')):
+            return True
+    return False
 
 
 def _norm(text):
@@ -323,6 +343,10 @@ def vorbereiten(anzahl=ANZAHL):
         if len(tag) >= anzahl:
             break
         text = cache.get(z['url']) or ''
+        if fordert_senior(text):
+            print('  Senior-Stelle, uebersprungen: %s | %s'
+                  % (z['firma'], z['titel']))
+            continue
         nr = len(tag) + 1
         ergebnis = {}
         print('─' * 70)
