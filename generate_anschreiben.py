@@ -371,7 +371,7 @@ def build(story, sty, W, cfg=None):
     story.append(Paragraph('Hamza Öztürk', sty['name']))
     story.append(Spacer(1, 2))
     story.append(Paragraph(
-        'Bissierstr. 16, 79114 Freiburg' + SEP
+        'René-Schickele-Straße 34, 79117 Freiburg' + SEP
         + '+49 155 66859378' + SEP
         + lnk('mailto:oeztuerk.hamza@web.de', 'oeztuerk.hamza@web.de'),
         sty['contact']))

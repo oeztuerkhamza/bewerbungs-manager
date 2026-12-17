@@ -1365,7 +1365,7 @@ def baue_spalten(sty, cfg=None):
     # Das Foto zeichnet _draw_page randabfallend; der Fluss beginnt darunter.
     hell = '#9FC3EC'
     rail = rail_block(texte['h_kontakt'], sty, [
-        'Bissierstr. 16, 79114 Freiburg',
+        'René-Schickele-Straße 34<br/>79117 Freiburg',
         lnk('https://wa.me/4915566859378', '+49 155 66859378', hell),
         lnk('mailto:oeztuerk.hamza@web.de', 'oeztuerk.hamza@web.de', hell),
         lnk('https://linkedin.com/in/hamzaoeztuerk',
@@ -1502,7 +1502,7 @@ def baue_ats(sty, cfg=None):
         Paragraph('Hamza Öztürk', sty['name']),
         Paragraph(esc(stelle_titel), sty['titel']),
         Paragraph(
-            'Bissierstr. 16, 79114 Freiburg | %s: %s | %s: %s' % (
+            'René-Schickele-Straße 34, 79117 Freiburg | %s: %s | %s: %s' % (
                 tel, lnk('tel:+4915566859378', '+49 155 66859378'),
                 mail, lnk('mailto:oeztuerk.hamza@web.de',
                           'oeztuerk.hamza@web.de')),

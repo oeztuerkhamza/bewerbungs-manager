@@ -19,7 +19,7 @@ MEIN_PROFIL = """
 HAMZA ÖZTÜRK – Fullstack Entwickler
 
 KONTAKT:
-Bissierstr. 16, 79114 Freiburg im Breisgau
+René-Schickele-Straße 34, 79117 Freiburg im Breisgau
 +49 155 66859378 | oeztuerk.hamza@web.de
 LinkedIn: linkedin.com/in/hamzaoeztuerk
 GitHub: github.com/oeztuerkhamza

@@ -11,8 +11,8 @@ const PROFILE = {
   vollname: "Hamza Öztürk",
   
   // Anschrift
-  strasse: "Bissierstr. 16",
-  plz: "79114",
+  strasse: "René-Schickele-Straße 34",
+  plz: "79117",
   ort: "Freiburg",
   stadt: "Freiburg im Breisgau",
   land: "Deutschland",
