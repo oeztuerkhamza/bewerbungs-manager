@@ -115,7 +115,9 @@ def _anzeigentext(z):
 
 def _dateiname(teil):
     sauber = re.sub(r'[<>:"/\\|?*]', '', (teil or '').strip())
-    return re.sub(r'\s+', ' ', sauber)[:70] or 'Unbekannt'
+    # Windows streicht Leerzeichen und Punkte am Ende eines Ordnernamens;
+    # bleiben sie nach dem Kuerzen stehen, findet niemand den Ordner wieder.
+    return re.sub(r'\s+', ' ', sauber)[:70].rstrip(' .') or 'Unbekannt'
 
 
 def erstelle_mappe(z, basis=MAPPEN_DIR, hinweise='', ergebnis=None):

@@ -50,6 +50,7 @@ TRACKER_CSV = os.path.join(BASE_DIR, 'Bewerbungen.csv')
 TRACKER_XLSX = os.path.join(BASE_DIR, 'Bewerbungen.xlsx')
 IMAP_DATEI = os.path.join(BASE_DIR, '.imap_settings.json')
 SMTP_DATEI = os.path.join(BASE_DIR, '.smtp_settings.json')
+ZEUGNIS_DIR = os.path.join(BASE_DIR, 'Zeugnis')
 
 ANZAHL = 20
 # 30-40 Minuten von Littenweiler: mit Auto oder Bahn sind das in der Region
@@ -86,6 +87,11 @@ DEUTSCH_C2 = re.compile(
     r'(?<!c1/)(?<!c1-)(?<!c1–)(?<!c1 - )(?<!c1 – )(?<!c1 bis )\bc2\b'
     r'|\bc2\b[- ]?(niveau)?\W{0,3}(deutsch|german)'
     r'|muttersprachlich\w* deutsch|deutsch\w* (auf |als )?muttersprach', re.I)
+# Will die Anzeige Zeugnisse, kommen sie in die Gesamt-PDF. Ein
+# Fuehrungszeugnis ist etwas anderes; "certificates" meint oft TLS.
+FRAGT_ZEUGNIS = re.compile(r'(?<!führungs)(?<!fuehrungs)zeugnis'
+                           r'|work references|reference letters'
+                           r'|letters of reference', re.I)
 IT_TITEL = re.compile(r'(\bit\b|it-|software|entwickl|developer|engineer'
                       r'|admin|support|devops|web|fullstack|frontend|backend'
                       r'|informatik|system)', re.I)
@@ -347,8 +353,21 @@ def _hinweise(z, text):
     return '\n'.join(teile)
 
 
-def _zusammenfuegen(dateien, ziel):
-    """Deckblatt, Anschreiben, Lebenslauf -> eine PDF, wie im Manager."""
+def zeugnisse():
+    """Zeugnisse aus Zeugnis/, Arbeitszeugnisse zuerst - ohne Berufsschule."""
+    try:
+        namen = [n for n in os.listdir(ZEUGNIS_DIR)
+                 if n.lower().endswith('.pdf')
+                 and not re.search(r'berufs?schul', n, re.I)]
+    except OSError:
+        return []
+    namen.sort(key=lambda n: ('arbeitszeugnis' not in n.lower()
+                              and 'zwischenzeugnis' not in n.lower(), n))
+    return [os.path.join(ZEUGNIS_DIR, n) for n in namen]
+
+
+def _zusammenfuegen(dateien, ziel, anhang=()):
+    """Deckblatt, Anschreiben, Lebenslauf (+ Anhang) -> eine PDF."""
     from pypdf import PdfWriter
     reihenfolge = ('Deckblatt', 'Anschreiben', 'Lebenslauf')
     schreiber = PdfWriter()
@@ -356,6 +375,8 @@ def _zusammenfuegen(dateien, ziel):
         for pfad in dateien:
             if teil in os.path.basename(pfad):
                 schreiber.append(pfad)
+    for pfad in anhang:
+        schreiber.append(pfad)
     schreiber.write(ziel)
     return ziel
 
@@ -406,8 +427,9 @@ def vorbereiten(anzahl=ANZAHL):
             os.rename(alt, neu)
         dateien = [os.path.join(neu, os.path.basename(p))
                    for p in ergebnis['dateien']]
+        anhang = zeugnisse() if FRAGT_ZEUGNIS.search(text) else []
         gesamt = _zusammenfuegen(
-            dateien, os.path.join(neu, 'Hamza_Oeztuerk_Bewerbung.pdf'))
+            dateien, os.path.join(neu, 'Hamza_Oeztuerk_Bewerbung.pdf'), anhang)
         cfg = ergebnis['cfg']
         import generate_lebenslauf as gl
         tag.append({
