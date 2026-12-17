@@ -361,6 +361,11 @@ def build(story, sty, W, cfg=None):
     cfg = {**DEFAULT_CONFIG, **(cfg or {})}
     du = cfg.get('du_kultur', False)
     SEP = '&nbsp;&nbsp;·&nbsp;&nbsp;'
+    # Englische Anzeige -> englischer Brief. Dieselbe Erkennung wie im
+    # Lebenslauf, damit beide Dokumente einer Mappe dieselbe Sprache haben.
+    import generate_lebenslauf as _gl
+    en = _gl.sprache_aus_cfg(cfg) == _gl.SPRACHE_EN
+    polish = (lambda t: t) if en else _polish_german_phrasing
 
     # ── 1  ABSENDER-HEADER ───────────────────────────────────────────────────
     story.append(Paragraph('Hamza Öztürk', sty['name']))
@@ -393,7 +398,9 @@ def build(story, sty, W, cfg=None):
     empf_parts.append(esc(cfg['firma_plz_ort']))
 
     empf_para = Paragraph('<br/>'.join(empf_parts), sty['empf'])
-    datum_para = Paragraph(f'Freiburg, {esc(cfg["datum"])}', sty['datum'])
+    datum_text = (_gl._datum_englisch(cfg['datum']) if en
+                  else cfg['datum'])
+    datum_para = Paragraph(f'Freiburg, {esc(datum_text)}', sty['datum'])
 
     info_table = Table(
         [[empf_para, datum_para]],
@@ -422,19 +429,21 @@ def build(story, sty, W, cfg=None):
             ap_short = re.sub(r'^(Frau|Herrn?)\s+', '', ap).strip()
             anrede = f'Hallo {ap_short},'
         else:
-            anrede = _normalize_anrede('')
+            anrede = 'Dear Hiring Team,' if en else _normalize_anrede('')
     else:
         anrede = _normalize_anrede(anrede)
     story.append(Paragraph(esc(anrede), sty['anrede']))
 
     # ── 5  FLIESSTEXT ────────────────────────────────────────────────────────
-    p1 = _polish_german_phrasing(cfg.get('absatz_1', DEFAULT_CONFIG['absatz_1']))
-    story.append(Paragraph(esc_rich(_lowercase_first_content_char(p1)), sty['body']))
+    p1 = polish(cfg.get('absatz_1', DEFAULT_CONFIG['absatz_1']))
+    if not en:      # nach englischem Komma bleibt der Satzanfang gross
+        p1 = _lowercase_first_content_char(p1)
+    story.append(Paragraph(esc_rich(p1), sty['body']))
 
     # Intro before highlights (absatz_2)
     p2 = cfg.get('absatz_2', '')
     if p2 and p2.strip():
-        story.append(Paragraph(esc_rich(_polish_german_phrasing(p2)), sty['body']))
+        story.append(Paragraph(esc_rich(polish(p2)), sty['body']))
 
     # Bullet highlights
     highlights = cfg.get('highlights', [])
@@ -448,10 +457,13 @@ def build(story, sty, W, cfg=None):
     for key in ('absatz_3', 'absatz_4', 'absatz_5'):
         val = cfg.get(key, '')
         if val and val.strip():
-            story.append(Paragraph(esc_rich(_polish_german_phrasing(val)), sty['body']))
+            story.append(Paragraph(esc_rich(polish(val)), sty['body']))
 
     # ── 6  GRUSSFORMEL ───────────────────────────────────────────────────────
-    gruss = 'Herzliche Grüße' if du else 'Mit freundlichen Grüßen'
+    if en:
+        gruss = 'Kind regards'
+    else:
+        gruss = 'Herzliche Grüße' if du else 'Mit freundlichen Grüßen'
     story.append(Spacer(1, 0.1 * cm))
     story.append(Paragraph(gruss, sty['gruss']))
 
@@ -478,11 +490,14 @@ def build(story, sty, W, cfg=None):
     if has_footer:
         story.append(Spacer(1, 0.2 * cm))
         if gehalt:
-            story.append(Paragraph(f'Gehalt: {esc(gehalt)}', sty['footer']))
+            story.append(Paragraph(f'{"Rate" if en else "Gehalt"}: '
+                                   f'{esc(gehalt)}', sty['footer']))
         if eintritt:
-            story.append(Paragraph(f'Eintritt: {esc(eintritt)}', sty['footer']))
+            story.append(Paragraph(f'{"Start" if en else "Eintritt"}: '
+                                   f'{esc(eintritt)}', sty['footer']))
         if arbeitsmodell:
-            story.append(Paragraph(f'Arbeitsmodell: {esc(arbeitsmodell)}',
+            story.append(Paragraph(f'{"Work model" if en else "Arbeitsmodell"}: '
+                                   f'{esc(arbeitsmodell)}',
                                    sty['footer']))
 
 

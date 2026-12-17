@@ -75,7 +75,7 @@ def ist_aktuell(zeile, seit):
     return datum >= grenze        # ISO-Datum, Textvergleich reicht
 
 # Wohnort als Bezugspunkt für die Entfernungsspalte
-HEIMAT = ('Freiburg im Breisgau', 47.9990, 7.8421)
+HEIMAT = ('Freiburg-Littenweiler', 47.9895, 7.8862)
 
 # Die Jobsuche der BA listet auch österreichische Stellen mit. Auf None
 # setzen, wenn alle Länder erscheinen sollen.
@@ -301,6 +301,11 @@ def aufbereiten(rohdaten, beworbene, seit=None):
             'beworben': normalisiere_firma(firma) in beworbene if firma else False,
             'begriff': e.get('_begriff') or '',
             'bereich': e.get('_bereich') or '',
+            # Homeoffice laut Anzeige. 'homeoffice_prozent' fehlt meist,
+            # der Typ ist dann NACH_VEREINBARUNG oder leer.
+            'homeoffice': bool(e.get('homeofficemoeglich')),
+            'homeoffice_typ': e.get('homeofficetyp') or '',
+            'homeoffice_prozent': e.get('homeofficeprozent'),
         })
 
     # Die BA kennt nur 1/7/14/28 Tage. Abgefragt wurde der naechstgroessere

@@ -118,8 +118,13 @@ def _dateiname(teil):
     return re.sub(r'\s+', ' ', sauber)[:70] or 'Unbekannt'
 
 
-def erstelle_mappe(z):
-    """Anzeigentext auswerten, Unterlagen erzeugen, Ergebnis berichten."""
+def erstelle_mappe(z, basis=MAPPEN_DIR, hinweise='', ergebnis=None):
+    """Anzeigentext auswerten, Unterlagen erzeugen, Ergebnis berichten.
+
+    'basis' ist der Ordner, in dem die Mappe angelegt wird, 'hinweise' geht
+    als Zusatz an den KI-Assistenten. Ist 'ergebnis' ein dict, stehen danach
+    Ordner, Empfaenger, Dateien und Konfiguration darin.
+    """
     import generate_anschreiben as gen_a
     import generate_kapak as gen_k
     import generate_lebenslauf as gen_l
@@ -159,7 +164,7 @@ def erstelle_mappe(z):
         return 2
 
     print('\nKI-Assistent laeuft (Modell %s) ...' % ki.MODELL)
-    cfg = ki.call_claude(api_key, text)
+    cfg = ki.call_claude(api_key, text, hinweise)
     # Der Anzeigentext bleibt in der Konfiguration: der Lebenslauf sortiert
     # die IT-Kenntnisse danach und waehlt Variante und Sprache.
     cfg['stellentext'] = text
@@ -173,7 +178,7 @@ def erstelle_mappe(z):
     print('  Stelle   : %s' % cfg.get('stelle'))
     print('  Variante : %s / %s' % (variante, sprache))
 
-    ordner = os.path.join(MAPPEN_DIR, '%s - %s'
+    ordner = os.path.join(basis, '%s - %s'
                           % (_dateiname(cfg.get('firma')),
                              _dateiname(cfg.get('stelle'))))
     os.makedirs(ordner, exist_ok=True)
@@ -196,6 +201,9 @@ def erstelle_mappe(z):
                    'betreff': cfg.get('betreff'), 'cfg': cfg},
                   f, ensure_ascii=False, indent=1)
 
+    if ergebnis is not None:
+        ergebnis.update(ordner=ordner, empfaenger=empfaenger,
+                        dateien=erzeugt, cfg=cfg)
     print('\nFertig. %d Datei(en) in:\n  %s' % (len(erzeugt), ordner))
     print('\nNicht gesendet - absichtlich. Unterlagen lesen, dann in der')
     print('Oberflaeche (py bewerbungs_manager.py) verschicken.')

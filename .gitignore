@@ -63,3 +63,6 @@ stellen.json
 web_bewerbungen/
 web_online_stellen.html
 web_alle_stellen.html
+
+# Taegliche Bewerbungen: bereits gesendete Anzeigen
+.tages_gesendet.json
